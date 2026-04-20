@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment Variables
+.env
+**/.env
+
+# Large Legacy Files
+college.MP3
+js yeti.js
+script.js
+style.css
+provider.css
+pop.css.css
+more.css
+admin.css
+yeti.scss
+images/
+legacy_backup/
+demo/
+
+# IDE / System
+.vscode/
+.vs/
+.DS_Store
+Thumbs.db
+*.log
+
+# Build Outputs
+**/dist/
+**/build/
