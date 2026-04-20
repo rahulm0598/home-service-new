@@ -40,6 +40,8 @@ const ServiceDetail = () => {
   const [step, setStep] = useState('experts');
   const [msg, setMsg] = useState('');
   const [paying, setPaying] = useState(false);
+  const [payStatus, setPayStatus] = useState('');
+  const [payProgress, setPayProgress] = useState(0);
   const [occupiedSlots, setOccupiedSlots] = useState([]);
   const { user, token } = useAuth();
   const navigate = useNavigate();
@@ -66,8 +68,21 @@ const ServiceDetail = () => {
   const confirmBooking = async () => {
     if (paymentMethod === 'online') {
       setPaying(true);
-      // Fake Razorpay animation
-      await new Promise(r => setTimeout(r, 3000));
+      setPayStatus('Connecting to Secure Gateway...');
+      setPayProgress(20);
+      await new Promise(r => setTimeout(r, 800));
+      
+      setPayStatus('Verifying Card Details...');
+      setPayProgress(50);
+      await new Promise(r => setTimeout(r, 1000));
+
+      setPayStatus('Processing Payment...');
+      setPayProgress(85);
+      await new Promise(r => setTimeout(r, 1200));
+
+      setPayStatus('Payment Successful!');
+      setPayProgress(100);
+      await new Promise(r => setTimeout(r, 1000));
       setPaying(false);
     }
     try {
@@ -100,28 +115,33 @@ const ServiceDetail = () => {
             <div className="razorpay-body">
               <div className="razorpay-amount">₹{service.rate}</div>
               <p className="razorpay-to">Paying to <strong>HomeService</strong></p>
-              <div className="razorpay-spinner"></div>
-              <p className="razorpay-status">Processing payment...</p>
+              
+              <div className="razorpay-status-container">
+                {payProgress < 100 ? (
+                  <>
+                    <div className="razorpay-spinner"></div>
+                    <p className="razorpay-status">{payStatus}</p>
+                  </>
+                ) : (
+                  <>
+                    <div className="razorpay-success-icon">✅</div>
+                    <p className="razorpay-status" style={{color:'#22c55e'}}>{payStatus}</p>
+                  </>
+                )}
+              </div>
+
               <div className="razorpay-methods">
-                <span className="razorpay-method active">💳 Card</span>
+                <span className={`razorpay-method ${payProgress > 20 ? 'active' : ''}`}>💳 Card</span>
                 <span className="razorpay-method">🏦 UPI</span>
-                <span className="razorpay-method">🏪 Netbanking</span>
+                <span className="razorpay-method">🏪 Net</span>
               </div>
-              <div className="razorpay-card-form">
-                <div className="form-group">
-                  <input className="form-input" value="4242 4242 4242 4242" disabled style={{background:'#f1f5f9'}} />
-                </div>
-                <div style={{display:'flex',gap:'1rem'}}>
-                  <input className="form-input" value="12/28" disabled style={{background:'#f1f5f9',flex:1}} />
-                  <input className="form-input" value="***" disabled style={{background:'#f1f5f9',flex:1}} />
-                </div>
-              </div>
-              <div className="razorpay-progress">
-                <div className="razorpay-progress-bar"></div>
+
+              <div className="razorpay-progress-container">
+                <div className="razorpay-progress-bar" style={{ width: `${payProgress}%` }}></div>
               </div>
             </div>
             <div className="razorpay-footer">
-              <span>🔒 Secured by Razorpay</span>
+              <span>🔒 Secured by Razorpay Standard</span>
             </div>
           </div>
         </div>
